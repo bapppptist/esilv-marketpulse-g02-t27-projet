@@ -51,7 +51,7 @@ AAPL (utilisé en TD) est exclu, conformément au cadrage.
 - **Jours non cotés et valeurs manquantes :**
   - les week-ends et jours fériés d'Euronext ne sont pas des lignes du tableau ;
   - si une date existe pour une série mais pas pour une autre, elle est **retirée** : on ne garde que les dates communes aux trois séries ;
-  - aucune valeur n'est inventée (pas d'interpolation) ; le nombre de dates retirées est affiché ;
+  - aucune valeur n'est inventée (pas d'interpolation) ; le nombre de dates retirées est affiché par le dashboard (`len(prices) - len(align_series(prices))`) ;
   - si une série est entièrement vide ou indisponible, l'application affiche un message d'erreur explicite au lieu de planter.
 
 ## 5. Format de données commun (contrat entre les modules)
@@ -71,9 +71,13 @@ C'est ce contrat qui permet de coder les trois modules en parallèle.
 - `align_series(prices) -> DataFrame` : garde les dates communes aux trois séries ;
 - `daily_returns(prices) -> DataFrame` : rendements simples quotidiens `P_t / P_{t-1} - 1` ;
 - `base_100(prices) -> DataFrame` : chaque série vaut 100 à la première date ;
-- `cumulative_performance(prices) -> Series` : performance totale en % (`P_fin / P_début - 1`) ;
-- `relative_performance(prices, benchmark="^FCHI") -> Series` : performance de chaque instrument moins celle de l'indice, en points de % ;
-- `summary_table(prices) -> DataFrame` : une ligne par série (performance, écart vs indice, et volatilité annualisée en option).
+- `cumulative_performance(prices) -> Series` : performance totale en %, `100 * (P_fin / P_début - 1)`, une valeur par ticker ;
+- `relative_performance(prices, benchmark="^FCHI") -> Series` : performance de chaque instrument moins celle de l'indice, en points de %, pour `TTE.PA` et `MC.PA` uniquement ;
+- `annualized_volatility(prices) -> Series` : écart-type des rendements quotidiens × √252, en % ;
+- `summary_table(prices) -> DataFrame` : une ligne par ticker (index = ticker), colonnes **exactement** `nom`, `performance_pct`, `ecart_vs_indice_pts` (NaN pour l'indice), `volatilite_pct`, `debut`, `fin`, `nb_jours` ;
+- toutes ces fonctions alignent d'abord les séries (`align_series`) et lèvent une `ValueError` s'il reste moins de 2 dates communes.
+
+Le nombre de dates retirées à l'alignement n'a pas de fonction dédiée : le dashboard le calcule avec `len(prices) - len(align_series(prices))`.
 
 **`src/app` (Issue #5)**
 - `create_app(prices) -> dash.Dash` et un point d'entrée `python -m src.app.dashboard --source sample|yahoo`.
