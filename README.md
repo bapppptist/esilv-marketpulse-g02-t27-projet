@@ -7,7 +7,13 @@ MarketPulse télécharge un an de cours de **TotalEnergies** (`TTE.PA`) et de **
 - Cahier des charges : [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md)
 - Backlog : [Issues GitHub](https://github.com/bapppptist/esilv-marketpulse-g02-t27-projet/issues)
 
-> Statut : en construction (squelette + CI). Le lancement du dashboard sera disponible après l'Issue #5.
+## Aperçu du dashboard
+
+Le dashboard permet de comparer l'évolution de TotalEnergies et LVMH
+à celle du CAC 40, avec des courbes en base 100, des indicateurs
+de performance et un sélecteur de période.
+
+![Dashboard MarketPulse](docs/img/dashboard.png)
 
 ## Équipe
 
@@ -82,3 +88,33 @@ docs/              cahier des charges
 ## Workflow Git de l'équipe
 
 Issue → branche `feature/issue-N-...` depuis `main` à jour → Pull Request avec `Closes #N` → relecture par un autre membre → merge. Aucun commit direct sur `main`.
+
+
+## Résultats
+
+Échantillon hors ligne (`sample`, du 01/12/2025 au 30/11/2026, 255 jours de cotation, clôture non ajustée) :
+
+| Actif | Performance | Écart vs CAC 40 | Volatilité |
+|---|---:|---:|---:|
+| CAC 40 (`^FCHI`) | +0,66 % | — | 14,23 % |
+| TotalEnergies (`TTE.PA`) | +39,55 % | +38,90 pts | 23,80 % |
+| LVMH (`MC.PA`) | -38,42 % | -39,08 pts | 27,44 % |
+
+## Qui a fait quoi
+
+| Issue | PR | Développeur | Relecteur |
+|---|---|---|---|
+| #1 Cahier des charges | #7 | `bapppptist` | Équipe |
+| #2 Squelette & CI | #8 | `bapppptist` | Équipe |
+| #3 Données Yahoo / sample | #9 | `bapppptist` | Équipe |
+| #4 Analytics | — | `theoblaisot27` | Équipe |
+| #5 Dashboard Dash | — | `LOLO-dot-tech` | `maxime123456789517` |
+| #6 Intégration finale & v1.0.0 | — | `maxime123456789517` | `bapppptist` |
+
+## Source des données et limites connues
+
+- Source : Yahoo Finance via `yfinance` (l'échantillon `data/sample/` est figé, pas LIVE).
+- Dividendes non comptés (prix de clôture non ajustés).
+- Dépendance à Yahoo Finance (API susceptible d'évoluer ou de limiter les requêtes).
+- Pas d'interpolation des dates manquantes.
+- Outil pédagogique uniquement : aucun conseil en investissement.
